@@ -1,0 +1,662 @@
+/* ============================================================
+   Personal Productivity Dashboard — style.css
+   ============================================================ */
+
+/* ── 1. Design Tokens ─────────────────────────────────────── */
+:root {
+  /* Default gradient (body background — overridden by JS when
+     a custom wallpaper is active) */
+  --gradient: linear-gradient(135deg, #8b93d4 0%, #a78fd4 50%, #c4a0e8 100%);
+
+  /* Glassmorphism card */
+  --card-bg:          rgba(255, 255, 255, 0.72);
+  --card-blur:        16px;
+  --card-border:      1px solid rgba(255, 255, 255, 0.55);
+  --card-shadow:      0 8px 32px rgba(60, 60, 120, 0.13),
+                      0 1.5px 6px rgba(60, 60, 120, 0.08);
+  --card-bg-fallback: rgba(255, 255, 255, 0.95);
+
+  /* Surfaces */
+  --surface:   rgba(255, 255, 255, 0.95);
+  --surface-2: rgba(244, 246, 253, 0.80);
+
+  /* Accent */
+  --accent:        #4055c8;
+  --accent-hover:  #3346b0;
+  --accent-active: #263898;
+
+  /* Numerals */
+  --numeral: #7b8ed4;
+
+  /* Semantic */
+  --danger:       #c0392b;
+  --danger-hover: #a93226;
+  --ghost:        #e8ecf5;
+  --ghost-hover:  #d6daf0;
+
+  /* Text */
+  --text-900: #1a1a2e;
+  --text-700: #333344;
+  --text-500: #666677;
+  --text-inv: #ffffff;
+
+  /* Type */
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+          'Helvetica Neue', Arial, sans-serif;
+  --text-xs:   0.75rem;
+  --text-sm:   0.825rem;
+  --text-base: 0.9rem;
+  --text-md:   1rem;
+  --text-lg:   1.5rem;
+  --text-xl:   3rem;
+  --text-2xl:  3.25rem;
+
+  /* Spacing */
+  --s1:  4px;   --s2:  8px;   --s3:  12px;  --s4:  16px;
+  --s5:  20px;  --s6:  24px;  --s7:  28px;  --s8:  32px;
+
+  /* Radii */
+  --r-sm:   6px;
+  --r-md:   8px;
+  --r-lg:   16px;
+  --r-full: 9999px;
+
+  --shadow-btn: 0 2px 6px rgba(64, 85, 200, 0.28);
+}
+
+/* ── 2. Reset ─────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/*
+  WALLPAPER STRATEGY
+  ──────────────────
+  The wallpaper is applied directly to <body> via JS:
+    document.body.style.backgroundImage = `url(${dataUrl})`;
+    document.body.style.backgroundSize = 'cover';
+    document.body.style.backgroundPosition = 'center center';
+    document.body.style.backgroundRepeat = 'no-repeat';
+    document.body.style.backgroundAttachment = 'fixed';
+
+  When no wallpaper is set, body shows the CSS gradient below.
+  JS never touches background unless explicitly set/reset.
+  .page-wrapper is transparent so both backgrounds show through.
+*/
+body {
+  font-family:    var(--font);
+  font-size:      var(--text-base);
+  color:          var(--text-700);
+  line-height:    1.5;
+  min-height:     100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* Default background — overridden by JS inline style when wallpaper set */
+  background: var(--gradient);
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+button, input {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+img { display: block; }
+
+.noscript-msg {
+  padding: 2rem;
+  text-align: center;
+  font-family: sans-serif;
+}
+
+/* ── 3. Layout ────────────────────────────────────────────── */
+.page-wrapper {
+  min-height:      100vh;
+  display:         flex;
+  align-items:     center;
+  justify-content: center;
+  padding:         var(--s6);
+  /* Transparent — body background (gradient or wallpaper) shows through */
+  background:      transparent;
+}
+
+.dashboard {
+  width:     100%;
+  max-width: 960px;
+  display:   flex;
+  flex-direction: column;
+  gap: var(--s4);
+  /* Lift above wallpaper overlay pseudo-element */
+  position: relative;
+  z-index:  1;
+}
+
+.middle-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--s4);
+  align-items: start;
+}
+
+/* ── 4. Dark overlay when wallpaper is active ─────────────── */
+/*
+  JS adds class "has-wallpaper" to <body> when a wallpaper is set.
+  The ::before pseudo-element provides the darkening scrim so cards
+  stay legible against bright photographs.
+*/
+body.has-wallpaper::before {
+  content:          '';
+  position:         fixed;
+  inset:            0;
+  background-color: rgba(0, 0, 0, 0.32);
+  pointer-events:   none;
+  z-index:          0;
+}
+
+/* ── 5. Glassmorphism Card ────────────────────────────────── */
+/* Fallback for browsers without backdrop-filter */
+.card {
+  background:    var(--card-bg-fallback);
+  border-radius: var(--r-lg);
+  border:        var(--card-border);
+  padding:       var(--s7) var(--s8);
+  box-shadow:    var(--card-shadow);
+}
+
+/* Progressive enhancement — true frosted glass */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .card {
+    background:              var(--card-bg);
+    -webkit-backdrop-filter: blur(var(--card-blur)) saturate(1.6);
+            backdrop-filter: blur(var(--card-blur)) saturate(1.6);
+  }
+}
+
+/* Stronger glass on a wallpaper background */
+body.has-wallpaper .card {
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.22),
+              0 2px 8px  rgba(0, 0, 0, 0.14);
+  border:     1px solid rgba(255, 255, 255, 0.70);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  body.has-wallpaper .card {
+    background:              rgba(255, 255, 255, 0.55);
+    -webkit-backdrop-filter: blur(20px) saturate(1.8) brightness(1.05);
+            backdrop-filter: blur(20px) saturate(1.8) brightness(1.05);
+  }
+}
+
+.card-title {
+  font-size:     var(--text-md);
+  font-weight:   600;
+  color:         var(--text-900);
+  margin-bottom: var(--s3);
+}
+
+/* ── 6. Clock ─────────────────────────────────────────────── */
+.clock-card { text-align: center; }
+
+#clock {
+  display:    block;
+  font-size:  var(--text-xl);
+  font-weight: 300;
+  color:      var(--numeral);
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+#date {
+  margin-top: var(--s1);
+  font-size:  var(--text-base);
+  color:      var(--text-500);
+}
+
+#greeting {
+  margin-top:  var(--s2);
+  font-size:   var(--text-lg);
+  font-weight: 700;
+  color:       var(--text-900);
+}
+
+/* ── 7. Focus Timer ───────────────────────────────────────── */
+.timer-card { text-align: center; }
+
+#timer-display {
+  font-size:   var(--text-2xl);
+  font-weight: 300;
+  color:       var(--numeral);
+  letter-spacing: 0.08em;
+  margin:      var(--s3) 0 var(--s4);
+  font-variant-numeric: tabular-nums;
+  transition:  color 0.3s, opacity 0.3s;
+}
+
+#timer-display.is-finished {
+  color:   var(--accent);
+  opacity: 0.65;
+}
+
+.timer-controls {
+  display:         flex;
+  justify-content: center;
+  gap:             var(--s2);
+  flex-wrap:       wrap;
+}
+
+/* ── 8. Task Manager ──────────────────────────────────────── */
+.task-input-row {
+  display:       flex;
+  gap:           var(--s2);
+  margin-bottom: var(--s3);
+  flex-wrap:     wrap;
+}
+
+.task-input-row .text-input {
+  flex:      1;
+  min-width: 140px;
+}
+
+#task-list {
+  display:        flex;
+  flex-direction: column;
+  gap:            6px;
+  min-height:     4px;
+}
+
+.task-item {
+  display:     flex;
+  align-items: center;
+  gap:         var(--s2);
+  padding:     6px 4px;
+  border-radius: var(--r-sm);
+  transition:  background 0.1s;
+}
+
+.task-item:hover { background: var(--surface-2); }
+
+.task-item input[type="checkbox"] {
+  flex-shrink:  0;
+  width:        16px;
+  height:       16px;
+  accent-color: var(--accent);
+  cursor:       pointer;
+}
+
+.task-label {
+  flex:       1;
+  min-width:  0;
+  font-size:  var(--text-base);
+  color:      var(--text-700);
+  word-break: break-word;
+}
+
+.task-label.done {
+  text-decoration: line-through;
+  color: var(--text-500);
+}
+
+.task-empty {
+  font-size:  var(--text-sm);
+  color:      var(--text-500);
+  font-style: italic;
+  padding:    var(--s1) 0;
+}
+
+.task-actions {
+  display:    flex;
+  gap:        6px;
+  flex-shrink: 0;
+}
+
+/* ── 9. Quick Links ───────────────────────────────────────── */
+.link-input-row {
+  display:       flex;
+  gap:           var(--s2);
+  margin-bottom: var(--s3);
+  flex-wrap:     wrap;
+}
+
+.link-input-row .text-input {
+  flex:      1;
+  min-width: 100px;
+}
+
+#link-buttons {
+  display:   flex;
+  flex-wrap: wrap;
+  gap:       var(--s2);
+  min-height: 4px;
+}
+
+#link-buttons li { display: inline-flex; }
+
+.link-btn-wrap {
+  position: relative;
+  display:  inline-flex;
+}
+
+.link-btn {
+  display:     inline-flex;
+  align-items: center;
+  gap:         var(--s1);
+  padding:     7px 34px 7px var(--s3);
+  background:  var(--accent);
+  color:       var(--text-inv);
+  font-size:   var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: var(--r-md);
+  border:      none;
+  cursor:      pointer;
+  white-space: nowrap;
+  transition:  opacity 0.15s;
+}
+
+.link-btn:hover { opacity: 0.85; }
+
+.favicon {
+  width:        14px;
+  height:       14px;
+  border-radius: 2px;
+  flex-shrink:  0;
+  object-fit:   contain;
+}
+
+.link-remove {
+  position:        absolute;
+  top:             -8px;
+  right:           -8px;
+  display:         flex;
+  align-items:     center;
+  justify-content: center;
+  width:           24px;
+  height:          24px;
+  background:      var(--danger);
+  color:           var(--text-inv);
+  font-size:       14px;
+  font-weight:     700;
+  line-height:     1;
+  border:          2px solid rgba(255, 255, 255, 0.85);
+  border-radius:   var(--r-full);
+  cursor:          pointer;
+  transition:      background 0.15s;
+}
+
+.link-remove:hover { background: var(--danger-hover); }
+
+/* ── 10. Buttons ──────────────────────────────────────────── */
+.btn {
+  display:         inline-flex;
+  align-items:     center;
+  justify-content: center;
+  gap:             var(--s1);
+  padding:         8px var(--s5);
+  font-size:       var(--text-sm);
+  font-weight:     600;
+  border:          none;
+  border-radius:   var(--r-md);
+  cursor:          pointer;
+  white-space:     nowrap;
+  transition:      background 0.15s, opacity 0.15s, transform 0.1s;
+}
+
+.btn:active { transform: scale(0.96); }
+
+.btn-primary {
+  background: var(--accent);
+  color:      var(--text-inv);
+  box-shadow: var(--shadow-btn);
+}
+
+.btn-primary:hover  { background: var(--accent-hover); }
+.btn-primary:active { background: var(--accent-active); }
+
+.btn-ghost {
+  background: var(--ghost);
+  color:      var(--text-700);
+}
+
+.btn-ghost:hover { background: var(--ghost-hover); }
+
+.btn-cancel,
+.btn-delete {
+  padding:      4px 10px;
+  font-size:    var(--text-xs);
+  font-weight:  600;
+  border:       none;
+  border-radius: var(--r-sm);
+  cursor:       pointer;
+  transition:   background 0.15s;
+}
+
+.btn-cancel           { background: var(--ghost);  color: var(--text-700); }
+.btn-cancel:hover     { background: var(--ghost-hover); }
+.btn-delete           { background: var(--danger); color: var(--text-inv); }
+.btn-delete:hover     { background: var(--danger-hover); }
+
+/* ── 11. Text Input ───────────────────────────────────────── */
+.text-input {
+  padding:      8px var(--s3);
+  font-size:    var(--text-base);
+  color:        var(--text-700);
+  background:   rgba(255, 255, 255, 0.88);
+  border:       1.5px solid rgba(255, 255, 255, 0.60);
+  border-radius: var(--r-md);
+  outline:      none;
+  min-height:   36px;
+  transition:   border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.text-input:focus {
+  background:   rgba(255, 255, 255, 0.98);
+  border-color: var(--accent);
+  box-shadow:   0 0 0 3px rgba(64, 85, 200, 0.14);
+}
+
+.text-input::placeholder {
+  color:   var(--text-500);
+  opacity: 1;
+}
+
+/* ── 12. Accessibility ────────────────────────────────────── */
+:focus {
+  outline:        3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+:focus:not(:focus-visible) { outline: none; }
+
+:focus-visible {
+  outline:        3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position:   absolute;
+  width:       1px;
+  height:      1px;
+  padding:     0;
+  overflow:    hidden;
+  clip:        rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border:      0;
+}
+
+/* ── 13. Wallpaper Panel ──────────────────────────────────── */
+/*
+  Fixed to the top-right corner. Completely independent of .page-wrapper
+  so it's always visible regardless of scroll or wallpaper state.
+  z-index 200 keeps it above the body::before overlay (z-index 0)
+  and the dashboard (z-index 1).
+*/
+.wp-panel {
+  position:      fixed;
+  top:           var(--s4);
+  right:         var(--s4);
+  z-index:       200;
+  background:    rgba(255, 255, 255, 0.72);
+  border:        1px solid rgba(255, 255, 255, 0.55);
+  border-radius: var(--r-lg);
+  box-shadow:    0 8px 32px rgba(60, 60, 120, 0.15),
+                 0 2px 6px  rgba(60, 60, 120, 0.08);
+  overflow:      hidden;
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .wp-panel {
+    background:              rgba(255, 255, 255, 0.60);
+    -webkit-backdrop-filter: blur(20px) saturate(1.8);
+            backdrop-filter: blur(20px) saturate(1.8);
+  }
+}
+
+/* Panel with wallpaper active gets stronger glass */
+body.has-wallpaper .wp-panel {
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.22),
+              0 2px 8px  rgba(0, 0, 0, 0.12);
+  border:     1px solid rgba(255, 255, 255, 0.70);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  body.has-wallpaper .wp-panel {
+    background:              rgba(255, 255, 255, 0.55);
+    -webkit-backdrop-filter: blur(24px) saturate(2) brightness(1.06);
+            backdrop-filter: blur(24px) saturate(2) brightness(1.06);
+  }
+}
+
+/* Toggle button */
+.wp-toggle {
+  display:         flex;
+  align-items:     center;
+  justify-content: center;
+  width:           40px;
+  height:          40px;
+  background:      transparent;
+  border:          none;
+  border-radius:   var(--r-lg);
+  cursor:          pointer;
+  color:           var(--accent);
+  transition:      background 0.15s;
+  padding:         0;
+}
+
+.wp-toggle:hover  { background: rgba(64, 85, 200, 0.10); }
+.wp-toggle:active { background: rgba(64, 85, 200, 0.18); }
+
+/* Dropdown */
+.wp-dropdown {
+  padding:    var(--s3) var(--s4);
+  border-top: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.wp-heading {
+  font-size:      var(--text-xs);
+  font-weight:    600;
+  color:          var(--text-500);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom:  var(--s2);
+  white-space:    nowrap;
+}
+
+.wp-actions {
+  display:  flex;
+  gap:      var(--s2);
+}
+
+/* Panel buttons */
+.wp-btn {
+  display:         inline-flex;
+  align-items:     center;
+  justify-content: center;
+  gap:             6px;
+  padding:         7px var(--s3);
+  font-size:       var(--text-xs);
+  font-weight:     600;
+  border:          none;
+  border-radius:   var(--r-md);
+  cursor:          pointer;
+  white-space:     nowrap;
+  transition:      background 0.15s, transform 0.1s;
+}
+
+.wp-btn:active { transform: scale(0.95); }
+
+.wp-btn-primary {
+  background: var(--accent);
+  color:      var(--text-inv);
+  box-shadow: var(--shadow-btn);
+}
+
+.wp-btn-primary:hover  { background: var(--accent-hover); }
+.wp-btn-primary:active { background: var(--accent-active); }
+
+.wp-btn-ghost {
+  background: rgba(232, 236, 245, 0.85);
+  color:      var(--text-700);
+}
+
+.wp-btn-ghost:hover { background: rgba(214, 218, 240, 0.95); }
+
+/* Status / feedback */
+.wp-status {
+  margin-top:  var(--s2);
+  font-size:   var(--text-xs);
+  color:       var(--text-500);
+  min-height:  1.3em;
+  word-break:  break-all;
+  line-height: 1.4;
+  max-width:   200px;
+}
+
+.wp-status.is-error { color: var(--danger); }
+
+/* ── 14. Responsive ───────────────────────────────────────── */
+@media (max-width: 599px) {
+  .page-wrapper {
+    padding:         var(--s3);
+    align-items:     flex-start;
+    padding-top:     var(--s5);
+  }
+
+  .card         { padding: var(--s5) var(--s4); }
+  #clock        { font-size: 2.4rem; }
+  #greeting     { font-size: 1.2rem; }
+  #timer-display { font-size: 2.6rem; }
+
+  .btn, .text-input  { min-height: 44px; }
+  .btn-cancel,
+  .btn-delete        { min-height: 36px; padding: 6px 10px; }
+
+  .link-input-row    { flex-direction: column; }
+  .link-input-row .text-input,
+  .link-input-row .btn { width: 100%; }
+
+  .wp-panel   { top: var(--s3); right: var(--s3); }
+  .wp-actions { flex-direction: column; }
+  .wp-btn     { width: 100%; justify-content: center; }
+  .wp-status  { max-width: 160px; }
+}
+
+/* ── 15. Reduced Motion ───────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration:  0.01ms !important;
+  }
+}
